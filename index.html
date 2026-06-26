@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Promedio</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f13;
+      color: #e8e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header p { color: #7c7c96; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5rem; }
+    header h1 { font-size: 2rem; font-weight: 700; }
+
+    .card {
+      background: #18181f;
+      border: 1px solid #2a2a38;
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .course-label {
+      font-size: .8rem;
+      color: #7c7c96;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 1rem;
+    }
+
+    .grades-list { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+
+    .grade-row {
+      display: grid;
+      grid-template-columns: 1fr 90px 90px 36px;
+      gap: .5rem;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="number"] {
+      background: #0f0f13;
+      border: 1px solid #2a2a38;
+      border-radius: 8px;
+      color: #e8e8f0;
+      padding: .5rem .75rem;
+      font-size: .9rem;
+      width: 100%;
+      transition: border-color .2s;
+    }
+    input:focus { outline: none; border-color: #6060e0; }
+    input::placeholder { color: #4a4a60; }
+
+    .btn-remove {
+      background: none;
+      border: 1px solid #2a2a38;
+      border-radius: 8px;
+      color: #7c7c96;
+      cursor: pointer;
+      font-size: 1rem;
+      height: 36px;
+      width: 36px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .btn-remove:hover { border-color: #e05555; color: #e05555; }
+
+    .actions {
+      display: flex;
+      gap: .75rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: .6rem 1rem;
+      border-radius: 8px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity .2s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn--primary { background: #6060e0; color: #fff; }
+    .btn--ghost { background: none; border: 1px solid #2a2a38; color: #b0b0c8; }
+
+    .result {
+      margin-top: 1.25rem;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      background: #0f0f13;
+      border: 1px solid #2a2a38;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result__label { font-size: .8rem; color: #7c7c96; text-transform: uppercase; letter-spacing: .06em; }
+    .result__value { font-size: 2.4rem; font-weight: 800; margin: .25rem 0; }
+    .result__sub { font-size: .85rem; color: #7c7c96; }
+    .result__value.pass { color: #50c878; }
+    .result__value.fail { color: #e05555; }
+
+    .col-labels {
+      display: grid;
+      grid-template-columns: 1fr 90px 90px 36px;
+      gap: .5rem;
+      margin-bottom: .4rem;
+    }
+    .col-labels span { font-size: .75rem; color: #7c7c96; text-transform: uppercase; letter-spacing: .05em; padding-left: .75rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <p>Herramienta académica</p>
+  <h1>Calculadora de Promedio</h1>
+</header>
+
+<div class="card">
+  <p class="course-label">Notas con ponderación</p>
+
+  <div class="col-labels">
+    <span>Nombre</span>
+    <span>Nota</span>
+    <span>Peso (%)</span>
+    <span></span>
+  </div>
+
+  <ul class="grades-list" id="gradesList"></ul>
+
+  <div class="actions">
+    <button class="btn btn--ghost" onclick="addRow()">+ Agregar nota</button>
+    <button class="btn btn--primary" onclick="calculate()">Calcular</button>
+  </div>
+
+  <div class="result" id="result">
+    <p class="result__label">Promedio ponderado</p>
+    <p class="result__value" id="resultValue">—</p>
+    <p class="result__sub" id="resultSub"></p>
+  </div>
+</div>
+
+<script>
+  let count = 0;
+
+  function addRow(name = '', grade = '', weight = '') {
+    count++;
+    const id = count;
+    const li = document.createElement('li');
+    li.className = 'grade-row';
+    li.id = `row-${id}`;
+    li.innerHTML = `
+      <input type="text" placeholder="Ej: Examen parcial" value="${name}" />
+      <input type="number" placeholder="0 – 20" min="0" max="20" step="0.1" value="${grade}" />
+      <input type="number" placeholder="%" min="0" max="100" step="1" value="${weight}" />
+      <button class="btn-remove" onclick="removeRow(${id})" title="Eliminar">×</button>
+    `;
+    document.getElementById('gradesList').appendChild(li);
+  }
+
+  function removeRow(id) {
+    const row = document.getElementById(`row-${id}`);
+    if (row) row.remove();
+  }
+
+  function calculate() {
+    const rows = document.querySelectorAll('.grade-row');
+    let totalWeight = 0, weightedSum = 0, validCount = 0;
+
+    rows.forEach(row => {
+      const inputs = row.querySelectorAll('input');
+      const grade  = parseFloat(inputs[1].value);
+      const weight = parseFloat(inputs[2].value);
+      if (!isNaN(grade) && !isNaN(weight) && weight > 0) {
+        weightedSum += grade * weight;
+        totalWeight += weight;
+        validCount++;
+      }
+    });
+
+    const resultDiv = document.getElementById('result');
+    const resultVal = document.getElementById('resultValue');
+    const resultSub = document.getElementById('resultSub');
+
+    if (validCount === 0) {
+      resultVal.textContent = '—';
+      resultSub.textContent = 'Ingresa al menos una nota con peso.';
+      resultDiv.classList.add('show');
+      resultVal.className = 'result__value';
+      return;
+    }
+
+    const avg = weightedSum / totalWeight;
+    const rounded = Math.round(avg * 100) / 100;
+    resultVal.textContent = rounded.toFixed(2);
+    resultVal.className = 'result__value ' + (avg >= 11 ? 'pass' : 'fail');
+    resultSub.textContent = `Pesos totales: ${totalWeight}% · ${validCount} nota${validCount > 1 ? 's' : ''} · ${avg >= 11 ? 'Aprobado ✓' : 'Desaprobado ✗'}`;
+    resultDiv.classList.add('show');
+  }
+
+  // Carga inicial con 3 filas de ejemplo
+  addRow('Examen parcial', '', '30');
+  addRow('Prácticas', '', '40');
+  addRow('Examen final', '', '30');
+</script>
+</body>
+</html>
